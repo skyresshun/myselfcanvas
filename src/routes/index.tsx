@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { contacts, levelLabels, profile, projects, skills } from "@/content/portfolio";
+import { contacts, profile, projects, skills } from "@/content/portfolio";
 
 const title = "Марат Альмансур — портфолио студента-разработчика";
 const description =
@@ -109,14 +109,6 @@ function Reveal({
   );
 }
 
-function Placeholder({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-block rounded-md border border-dashed border-primary/40 bg-primary/5 px-2.5 py-1 font-mono text-xs leading-relaxed text-primary/80">
-      {children}
-    </span>
-  );
-}
-
 function Mark() {
   return (
     <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true">
@@ -173,7 +165,7 @@ function Index() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
           <a
@@ -254,25 +246,17 @@ function Index() {
           >
             <div className="space-y-5 text-base leading-relaxed text-foreground/90 sm:text-lg">
               <p>{profile.intro}</p>
-              {profile.about ? (
-                <p>{profile.about}</p>
-              ) : (
-                <p>
-                  <Placeholder>
-                    Добавьте несколько предложений о себе: интересы, цели, чем хотите заниматься
-                  </Placeholder>
-                </p>
-              )}
+              {profile.about && <p>{profile.about}</p>}
               <div className="flex flex-wrap gap-3 pt-3">
                 <a
                   href="#projects"
-                  className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-opacity hover:opacity-90"
+                  className="inline-flex items-center justify-center rounded-md bg-primary min-h-11 flex-1 px-5 py-2.5 text-sm font-semibold sm:flex-none text-primary-foreground shadow-glow transition-opacity hover:opacity-90"
                 >
                   Смотреть проекты
                 </a>
                 <a
                   href="#contacts"
-                  className="inline-flex items-center justify-center rounded-md border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                  className="inline-flex items-center justify-center rounded-md border border-border min-h-11 flex-1 px-5 py-2.5 text-sm font-semibold sm:flex-none text-foreground transition-colors hover:border-primary/60 hover:text-primary"
                 >
                   Связаться
                 </a>
@@ -280,16 +264,16 @@ function Index() {
             </div>
 
             <dl className="divide-y divide-border border-y border-border">
-              {profile.facts.map((fact) => (
-                <div key={fact.label} className="py-4">
-                  <dt className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                    {fact.label}
-                  </dt>
-                  <dd className="mt-1.5 text-base text-foreground">
-                    {fact.value ?? <Placeholder>Заполните</Placeholder>}
-                  </dd>
-                </div>
-              ))}
+              {profile.facts
+                .filter((fact) => fact.value !== null)
+                .map((fact) => (
+                  <div key={fact.label} className="py-4">
+                    <dt className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+                      {fact.label}
+                    </dt>
+                    <dd className="mt-1.5 text-base text-foreground">{fact.value}</dd>
+                  </div>
+                ))}
             </dl>
           </Reveal>
         </section>
@@ -315,10 +299,8 @@ function Index() {
                     </div>
                     <p className="mt-3 text-sm text-muted-foreground">
                       Уровень:{" "}
-                      {skill.level !== null ? (
-                        <span className="text-foreground">{levelLabels[skill.level]}</span>
-                      ) : (
-                        <Placeholder>укажите уровень</Placeholder>
+                      {skill.level !== null && (
+                        <span className="font-mono text-foreground">{skill.level}/5</span>
                       )}
                     </p>
                   </div>
@@ -355,15 +337,11 @@ function Index() {
                       </p>
                     </div>
 
-                    <h3 className="relative mt-6 font-display text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+                    <h3 className="relative mt-6 font-display text-xl wrap-break-word font-medium tracking-tight text-foreground sm:text-2xl">
                       {project.title}
                     </h3>
                     <div className="relative mt-4 text-base leading-relaxed text-muted-foreground">
-                      {project.description ?? (
-                        <Placeholder>
-                          Добавьте описание проекта: задача, ваша роль, результат
-                        </Placeholder>
-                      )}
+                      {project.description}
                     </div>
 
                     <dl className="relative mt-7 space-y-5 border-t border-border pt-6">
@@ -372,11 +350,9 @@ function Index() {
                           Технологии
                         </dt>
                         <dd className="mt-2.5 flex flex-wrap gap-2">
-                          {project.stack.length > 0 ? (
-                            project.stack.map((tech) => <TechTag key={tech} name={tech} />)
-                          ) : (
-                            <Placeholder>Укажите технологии</Placeholder>
-                          )}
+                          {project.stack.map((tech) => (
+                            <TechTag key={tech} name={tech} />
+                          ))}
                         </dd>
                       </div>
                       {project.tools.length > 0 && (
@@ -393,8 +369,8 @@ function Index() {
                       )}
                     </dl>
 
-                    <div className="relative mt-auto pt-8">
-                      {project.link ? (
+                    <div className={project.link ? "relative mt-auto pt-8" : "hidden"}>
+                      {project.link && (
                         <a
                           href={project.link}
                           target="_blank"
@@ -403,8 +379,6 @@ function Index() {
                         >
                           Открыть проект <ArrowUpRight className="size-4" />
                         </a>
-                      ) : (
-                        <Placeholder>Добавьте ссылку на проект</Placeholder>
                       )}
                     </div>
                   </article>
@@ -428,15 +402,13 @@ function Index() {
                     Электронная почта
                   </p>
                   <div className="mt-1.5">
-                    {contacts.email ? (
+                    {contacts.email && (
                       <a
                         href={`mailto:${contacts.email}`}
                         className="block truncate text-base text-foreground hover:text-primary"
                       >
                         {contacts.email}
                       </a>
-                    ) : (
-                      <Placeholder>Укажите адрес почты</Placeholder>
                     )}
                   </div>
                 </div>
@@ -453,7 +425,7 @@ function Index() {
                     GitHub
                   </p>
                   <div className="mt-1.5">
-                    {contacts.github ? (
+                    {contacts.github && (
                       <a
                         href={contacts.github}
                         target="_blank"
@@ -462,8 +434,6 @@ function Index() {
                       >
                         {contacts.github.replace(/^https?:\/\//, "")}
                       </a>
-                    ) : (
-                      <Placeholder>Укажите ссылку на профиль</Placeholder>
                     )}
                   </div>
                 </div>

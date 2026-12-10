@@ -1,15 +1,7 @@
 // All editable portfolio content lives here. `null` (or an empty list) means
-// "not filled in yet" and the page shows a placeholder instead.
+// "not filled in" and the page simply does not show that item.
 
 export type SkillLevel = 1 | 2 | 3 | 4 | 5;
-
-export const levelLabels: Record<SkillLevel, string> = {
-  1: "Начальный",
-  2: "Базовый",
-  3: "Средний",
-  4: "Уверенный",
-  5: "Продвинутый",
-};
 
 export interface Fact {
   label: string;
@@ -44,19 +36,19 @@ export const profile = {
   facts: [
     { label: "Учебное заведение", value: "Колледж AITU" },
     { label: "Направление", value: "Разработчик программного обеспечения" },
-    { label: "Курс", value: null },
-    { label: "Город", value: null },
+    { label: "Курс", value: "1 курс" },
+    { label: "Город", value: "Астана" },
   ] satisfies Fact[] as Fact[],
 };
 
 export const skills: Skill[] = [
-  { name: "HTML", level: null },
-  { name: "CSS", level: null },
-  { name: "JavaScript", level: null },
-  { name: "Python", level: null },
-  { name: "PostgreSQL", level: null },
-  { name: "Git", level: null },
-  { name: "Работа с искусственным интеллектом", level: null },
+  { name: "HTML", level: 2 },
+  { name: "CSS", level: 1 },
+  { name: "JavaScript", level: 1 },
+  { name: "Python", level: 3 },
+  { name: "PostgreSQL", level: 2 },
+  { name: "Git", level: 1 },
+  { name: "Работа с искусственным интеллектом", level: 4 },
 ];
 
 export const projects: Project[] = [
@@ -81,7 +73,7 @@ export const projects: Project[] = [
 ];
 
 export const contacts = {
-  email: null as string | null,
+  email: "katazu093@gmail.com" as string | null,
   /** Full profile URL, e.g. https://github.com/username */
-  github: null as string | null,
+  github: "https://github.com/skyresshun" as string | null,
 };

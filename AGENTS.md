@@ -31,5 +31,5 @@ use the editor.
 
 ## Project rules
 
-- All editable portfolio content (profile, skills, projects, contacts) lives in `src/content/portfolio.ts`; `null` or an empty list means "not filled in" and the page renders a placeholder. Why: the owner fills in unknown data later without touching layout.
+- All editable portfolio content (profile, skills, projects, contacts) lives in `src/content/portfolio.ts`; `null` or an empty list means "not filled in" and the page hides that item; never render "fill in" placeholders. Why: the owner asked for a finished site with no empty hints.
 - The site is dark-only: dark values sit directly in `:root` in `src/styles.css`, there is no `.dark` block or theme switch. Why: the requested design is a single dark theme.
