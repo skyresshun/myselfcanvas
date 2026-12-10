@@ -72,6 +72,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-primary-glow: var(--primary-glow);
   --shadow-glow: var(--shadow-glow);
+  --shadow-lift: var(--shadow-lift-value);
 }
 
 @theme {
@@ -104,6 +105,9 @@
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.8 0.125 185);
   --shadow-glow: 0 8px 30px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+  --shadow-lift-value:
+    0 18px 40px -18px color-mix(in oklab, var(--primary) 45%, transparent),
+    0 2px 10px -4px oklch(0 0 0 / 50%);
   --chart-1: oklch(0.8 0.125 185);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -118,7 +122,6 @@
   --sidebar-border: oklch(1 0 0 / 9%);
   --sidebar-ring: oklch(0.8 0.125 185);
 }
-
 
 @layer base {
   * {
@@ -143,5 +146,29 @@
 
   ::selection {
     background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+}
+
+/* Scroll reveal: elements fade and rise in once they enter the viewport. */
+@layer components {
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 }

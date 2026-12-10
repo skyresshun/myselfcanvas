@@ -1,6 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, AtSign, GitBranch, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  AtSign,
+  Code,
+  Database,
+  GitBranch,
+  Globe,
+  Heart,
+  Menu,
+  Sparkles,
+  Table2,
+  Terminal,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 
 import { contacts, levelLabels, profile, projects, skills } from "@/content/portfolio";
 
@@ -29,6 +45,70 @@ const sections = [
   { id: "contacts", label: "Контакты" },
 ] as const;
 
+const projectIcons: Record<"users" | "globe", LucideIcon> = {
+  users: Users,
+  globe: Globe,
+};
+
+const techIcons: Record<string, LucideIcon> = {
+  Python: Terminal,
+  PostgreSQL: Database,
+  "pgAdmin 4": Table2,
+  "Искусственный интеллект": Sparkles,
+  Lovable: Heart,
+};
+
+function TechTag({ name }: { name: string }) {
+  const TechIcon = techIcons[name] ?? Code;
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 font-mono text-xs text-secondary-foreground transition-colors group-hover:border-primary/30">
+      <TechIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+      {name}
+    </span>
+  );
+}
+
+/** Fades and lifts its content in the first time it scrolls into view. */
+function Reveal({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShown(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      data-shown={shown}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`reveal ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 function Placeholder({ children }: { children: ReactNode }) {
   return (
     <span className="inline-block rounded-md border border-dashed border-primary/40 bg-primary/5 px-2.5 py-1 font-mono text-xs leading-relaxed text-primary/80">
@@ -55,21 +135,23 @@ function Mark() {
 
 function SectionHeading({ index, children }: { index: string; children: ReactNode }) {
   return (
-    <div className="mb-10 md:mb-14">
+    <Reveal className="mb-10 md:mb-14">
       <p className="font-mono text-xs tracking-widest text-primary uppercase">{index}</p>
       <h2 className="mt-3 font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl md:text-4xl">
         {children}
       </h2>
-    </div>
+    </Reveal>
   );
 }
 
 function Index() {
   const [active, setActive] = useState<string>("about");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
     const update = () => {
+      setShowTop(window.scrollY > 500);
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       let current: string = sections[0].id;
@@ -94,7 +176,11 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-          <a href="#about" className="flex min-w-0 items-center gap-3" onClick={() => setMenuOpen(false)}>
+          <a
+            href="#about"
+            className="flex min-w-0 items-center gap-3"
+            onClick={() => setMenuOpen(false)}
+          >
             <Mark />
             <span className="truncate text-sm font-semibold tracking-tight">{profile.name}</span>
           </a>
@@ -150,17 +236,22 @@ function Index() {
       <main className="mx-auto max-w-5xl px-5 sm:px-8">
         {/* Обо мне */}
         <section id="about" className="scroll-mt-16 py-16 sm:py-24 md:py-32">
-          <p className="font-mono text-xs tracking-widest text-primary uppercase">01 / Обо мне</p>
-          <h1 className="mt-5 font-display text-4xl leading-[1.1] font-medium tracking-tight sm:text-6xl md:text-7xl">
-            Марат
-            <br />
-            <span className="text-primary">Альмансур</span>
-          </h1>
-          <p className="mt-6 text-lg text-muted-foreground sm:text-xl">
-            {profile.role} · разработчик программного обеспечения
-          </p>
+          <Reveal>
+            <p className="font-mono text-xs tracking-widest text-primary uppercase">01 / Обо мне</p>
+            <h1 className="mt-5 font-display text-4xl leading-[1.1] font-medium tracking-tight sm:text-6xl md:text-7xl">
+              Марат
+              <br />
+              <span className="text-primary">Альмансур</span>
+            </h1>
+            <p className="mt-6 text-lg text-muted-foreground sm:text-xl">
+              {profile.role} · разработчик программного обеспечения
+            </p>
+          </Reveal>
 
-          <div className="mt-12 grid gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-14">
+          <Reveal
+            delay={150}
+            className="mt-12 grid gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-14"
+          >
             <div className="space-y-5 text-base leading-relaxed text-foreground/90 sm:text-lg">
               <p>{profile.intro}</p>
               {profile.about ? (
@@ -200,37 +291,38 @@ function Index() {
                 </div>
               ))}
             </dl>
-          </div>
+          </Reveal>
         </section>
 
         {/* Навыки */}
         <section id="skills" className="scroll-mt-16 border-t border-border py-16 sm:py-24">
           <SectionHeading index="02 / Навыки">Навыки</SectionHeading>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {skills.map((skill) => (
-              <li
-                key={skill.name}
-                className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
-              >
-                <h3 className="text-base font-semibold text-foreground">{skill.name}</h3>
-                <div className="mt-5 flex gap-1.5" aria-hidden="true">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <span
-                      key={i}
-                      className={`h-1.5 flex-1 rounded-full ${
-                        skill.level !== null && i < skill.level ? "bg-primary" : "bg-muted"
-                      }`}
-                    />
-                  ))}
-                </div>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Уровень:{" "}
-                  {skill.level !== null ? (
-                    <span className="text-foreground">{levelLabels[skill.level]}</span>
-                  ) : (
-                    <Placeholder>укажите уровень</Placeholder>
-                  )}
-                </p>
+            {skills.map((skill, i) => (
+              <li key={skill.name}>
+                <Reveal delay={(i % 3) * 90} className="h-full">
+                  <div className="h-full rounded-xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lift">
+                    <h3 className="text-base font-semibold text-foreground">{skill.name}</h3>
+                    <div className="mt-5 flex gap-1.5" aria-hidden="true">
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <span
+                          key={i}
+                          className={`h-1.5 flex-1 rounded-full ${
+                            skill.level !== null && i < skill.level ? "bg-primary" : "bg-muted"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      Уровень:{" "}
+                      {skill.level !== null ? (
+                        <span className="text-foreground">{levelLabels[skill.level]}</span>
+                      ) : (
+                        <Placeholder>укажите уровень</Placeholder>
+                      )}
+                    </p>
+                  </div>
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -240,52 +332,85 @@ function Index() {
         <section id="projects" className="scroll-mt-16 border-t border-border py-16 sm:py-24">
           <SectionHeading index="03 / Проекты">Проекты</SectionHeading>
           <div className="grid gap-5 md:grid-cols-2">
-            {projects.map((project, i) => (
-              <article
-                key={project.title}
-                className="flex flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40 sm:p-8"
-              >
-                <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
-                  Проект 0{i + 1}
-                </p>
-                <h3 className="mt-4 font-display text-xl font-medium tracking-tight text-foreground sm:text-2xl">
-                  {project.title}
-                </h3>
-                <div className="mt-4 text-base leading-relaxed text-muted-foreground">
-                  {project.description ?? (
-                    <Placeholder>Добавьте описание проекта: задача, ваша роль, результат</Placeholder>
-                  )}
-                </div>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.stack.length > 0 ? (
-                    project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-secondary px-2.5 py-1 font-mono text-xs text-secondary-foreground"
-                      >
-                        {tech}
+            {projects.map((project, i) => {
+              const ProjectIcon = projectIcons[project.icon];
+              return (
+                <Reveal key={project.title} delay={i * 130} className="h-full">
+                  <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-lift sm:p-8">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-24 -right-24 size-56 rounded-full bg-primary/15 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
+                    />
+
+                    <div className="relative flex items-start justify-between gap-4">
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                        <ProjectIcon className="size-7" aria-hidden="true" />
                       </span>
-                    ))
-                  ) : (
-                    <Placeholder>Укажите технологии</Placeholder>
-                  )}
-                </div>
-                <div className="mt-auto pt-8">
-                  {project.link ? (
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-                    >
-                      Открыть проект <ArrowUpRight className="size-4" />
-                    </a>
-                  ) : (
-                    <Placeholder>Добавьте ссылку на проект</Placeholder>
-                  )}
-                </div>
-              </article>
-            ))}
+                      <p className="pt-1 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+                        Проект 0{i + 1}
+                      </p>
+                    </div>
+
+                    <h3 className="relative mt-6 font-display text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+                      {project.title}
+                    </h3>
+                    <div className="relative mt-4 text-base leading-relaxed text-muted-foreground">
+                      {project.description ?? (
+                        <Placeholder>
+                          Добавьте описание проекта: задача, ваша роль, результат
+                        </Placeholder>
+                      )}
+                    </div>
+
+                    <dl className="relative mt-7 space-y-5 border-t border-border pt-6">
+                      <div>
+                        <dt className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+                          Технологии
+                        </dt>
+                        <dd className="mt-2.5 flex flex-wrap gap-2">
+                          {project.stack.length > 0 ? (
+                            project.stack.map((tech) => <TechTag key={tech} name={tech} />)
+                          ) : (
+                            <Placeholder>Укажите технологии</Placeholder>
+                          )}
+                        </dd>
+                      </div>
+                      {project.tools.length > 0 && (
+                        <div>
+                          <dt className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+                            Инструмент разработки
+                          </dt>
+                          <dd className="mt-2.5 flex flex-wrap gap-2">
+                            {project.tools.map((tool) => (
+                              <TechTag key={tool} name={tool} />
+                            ))}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+
+                    <div className="relative mt-auto pt-8">
+                      {project.link ? (
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                        >
+                          Открыть проект <ArrowUpRight className="size-4" />
+                        </a>
+                      ) : (
+                        <Placeholder>Добавьте ссылку на проект</Placeholder>
+                      )}
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
         </section>
 
@@ -293,53 +418,57 @@ function Index() {
         <section id="contacts" className="scroll-mt-16 border-t border-border py-16 sm:py-24">
           <SectionHeading index="04 / Контакты">Контакты</SectionHeading>
           <div className="grid gap-5 md:grid-cols-2">
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-card p-6">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <AtSign className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                  Электронная почта
-                </p>
-                <div className="mt-1.5">
-                  {contacts.email ? (
-                    <a
-                      href={`mailto:${contacts.email}`}
-                      className="block truncate text-base text-foreground hover:text-primary"
-                    >
-                      {contacts.email}
-                    </a>
-                  ) : (
-                    <Placeholder>Укажите адрес почты</Placeholder>
-                  )}
+            <Reveal>
+              <div className="grid h-full grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lift">
+                <span className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <AtSign className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+                    Электронная почта
+                  </p>
+                  <div className="mt-1.5">
+                    {contacts.email ? (
+                      <a
+                        href={`mailto:${contacts.email}`}
+                        className="block truncate text-base text-foreground hover:text-primary"
+                      >
+                        {contacts.email}
+                      </a>
+                    ) : (
+                      <Placeholder>Укажите адрес почты</Placeholder>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-card p-6">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <GitBranch className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                  GitHub
-                </p>
-                <div className="mt-1.5">
-                  {contacts.github ? (
-                    <a
-                      href={contacts.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block truncate text-base text-foreground hover:text-primary"
-                    >
-                      {contacts.github.replace(/^https?:\/\//, "")}
-                    </a>
-                  ) : (
-                    <Placeholder>Укажите ссылку на профиль</Placeholder>
-                  )}
+            <Reveal>
+              <div className="grid h-full grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lift">
+                <span className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <GitBranch className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+                    GitHub
+                  </p>
+                  <div className="mt-1.5">
+                    {contacts.github ? (
+                      <a
+                        href={contacts.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block truncate text-base text-foreground hover:text-primary"
+                      >
+                        {contacts.github.replace(/^https?:\/\//, "")}
+                      </a>
+                    ) : (
+                      <Placeholder>Укажите ссылку на профиль</Placeholder>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
       </main>
@@ -349,6 +478,19 @@ function Index() {
           {profile.name} · Колледж AITU
         </div>
       </footer>
+
+      <button
+        type="button"
+        aria-label="Наверх"
+        aria-hidden={!showTop}
+        tabIndex={showTop ? 0 : -1}
+        onClick={() => window.scrollTo({ top: 0 })}
+        className={`fixed right-5 bottom-5 z-40 inline-flex size-12 items-center justify-center rounded-full border border-primary/40 bg-card/90 text-primary shadow-lift backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-primary hover:text-primary-foreground sm:right-8 sm:bottom-8 ${
+          showTop ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0"
+        }`}
+      >
+        <ArrowUp className="size-5" aria-hidden="true" />
+      </button>
     </div>
   );
 }

@@ -24,8 +24,13 @@ export interface Skill {
 
 export interface Project {
   title: string;
+  /** Thematic icon shown on the project card. */
+  icon: "users" | "globe";
   description: string | null;
+  /** Technologies used in the project. */
   stack: string[];
+  /** Development tools the project was built with. */
+  tools: string[];
   link: string | null;
 }
 
@@ -55,8 +60,24 @@ export const skills: Skill[] = [
 ];
 
 export const projects: Project[] = [
-  { title: "Система управления персоналом", description: null, stack: [], link: null },
-  { title: "Сайт-портфолио", description: null, stack: [], link: null },
+  {
+    title: "Система управления персоналом",
+    icon: "users",
+    description:
+      "Учебный проект, предназначенный для управления данными сотрудников и работы с базой данных. В проекте используются Python, PostgreSQL и pgAdmin 4.",
+    stack: ["Python", "PostgreSQL", "pgAdmin 4"],
+    tools: [],
+    link: null,
+  },
+  {
+    title: "Сайт-портфолио",
+    icon: "globe",
+    description:
+      "Персональный сайт, созданный с помощью искусственного интеллекта для демонстрации профессиональных навыков и учебных проектов.",
+    stack: ["Искусственный интеллект"],
+    tools: ["Lovable"],
+    link: null,
+  },
 ];
 
 export const contacts = {
