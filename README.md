@@ -1,14 +1,32 @@
-# Welcome to your Lovable project
+# Myselfcanvas
+
+Создай сайт-портфолио студента IT-направления для преподавателей и потенциальных работодателей.
+
+Сайт должен содержать четыре раздела:
+
+Обо мне — краткая информация о студенте. меня зовут Марат Альмансур, я учусь в колледже AITU на разработчик программного обеспечения
+
+Навыки — HTML, CSS, JavaScript, Python, PostgreSQL, Git и работа с искусственным интеллектом. Уровни владения навыками оставь для самостоятельного заполнения.
+
+Проекты — две карточки: «Система управления персоналом» и «Сайт-портфолио».
+
+Контакты — оставь поля для электронной почты и GitHub.
+
+Используй современный минималистичный дизайн в тёмных тонах с бирюзовыми акцентами. Добавь удобную навигацию и адаптивную вёрстку для компьютеров и телефонов.
+
+Весь сайт должен быть на русском языке. Не выдумывай имя, личные данные, достижения и опыт работы студента. Неизвестную информацию оставь для самостоятельного заполнения.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://myselfcanvas.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b1a9044c-6e94-415c-9648-7686e6969c7f).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +38,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
