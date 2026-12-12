@@ -1,0 +1,76 @@
+name: Deploy portfolio to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Prepare static website
+        run: |
+          sed -i 's/^function Index()/export default function Index()/' src/routes/index.tsx
+
+          cat > src/pages-entry.tsx <<'EOF'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import Index from "./routes/index";
+          import "./styles.css";
+          createRoot(document.getElementById("root")!).render(<Index />);
+          EOF
+
+          cat > index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="ru">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Марат Альмансур — портфолио</title>
+            <link rel="icon" href="./favicon.svg">
+          </head>
+          <body>
+            <div id="root"></div>
+            <script type="module" src="/src/pages-entry.tsx"></script>
+          </body>
+          </html>
+          EOF
+
+          cat > vite.pages.config.ts <<'EOF'
+          import { defineConfig } from "vite";
+          import react from "@vitejs/plugin-react";
+          import tailwindcss from "@tailwindcss/vite";
+          import tsconfigPaths from "vite-tsconfig-paths";
+
+          export default defineConfig({
+            base: "/myselfcanvas/",
+            plugins: [react(), tailwindcss(), tsconfigPaths()],
+            build: { outDir: "dist-pages" },
+          });
+          EOF
+
+      - name: Build website
+        run: bunx vite build --config vite.pages.config.ts
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+
+      - uses: actions/deploy-pages@v4
